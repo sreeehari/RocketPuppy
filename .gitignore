@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Vite cache
+.vite/
+
+# Android build artifacts
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/
+android/.gradle/
+android/local.properties
+
+# Gradle
+.gradle/
+*.gradle.kts.dsl.cache
+
+# Capacitor
+.capacitor/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log

@@ -1,0 +1,20 @@
+{
+  "name": "rocket-puppy",
+  "version": "1.0.0",
+  "description": "Rocket Puppy - Hyper Casual Mobile Game",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.0.0",
+    "@capacitor/android": "^8.4.0",
+    "@capacitor/cli": "^8.4.0",
+    "@capacitor/core": "^8.4.0",
+    "phaser": "^3.87.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

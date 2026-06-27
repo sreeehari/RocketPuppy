@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rocket Puppy — Feature Graphic Generator</title>
+  <style>
+    body { background: #0a0a1a; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; font-family: Arial; color: white; gap: 20px; }
+    canvas { box-shadow: 0 0 60px rgba(255,215,0,0.3); max-width: 95vw; }
+    button { padding: 14px 36px; font-size: 18px; font-weight: bold; border: none; border-radius: 30px; cursor: pointer; background: #FF6B35; color: white; }
+    button:hover { background: #e85a24; }
+    h2 { margin: 0; color: #FFD700; font-size: 22px; }
+    p  { margin: 0; color: #90CAF9; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h2>🚀 Rocket Puppy — Feature Graphic</h2>
+  <p>1024 × 500 px · JPG · Google Play Store</p>
+  <canvas id="fg" width="1024" height="500"></canvas>
+  <button onclick="downloadFG()">⬇ Download Feature Graphic (1024×500)</button>
+  <p>Upload in Google Play Console → Store listing → Graphics → Feature graphic</p>
+
+<script>
+function drawFeatureGraphic(canvas) {
+  const c = canvas.getContext('2d');
+  const W = 1024, H = 500;
+
+  // ── Background ────────────────────────────────────────────────────────────────
+  const bg = c.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0,   '#050A2E');
+  bg.addColorStop(0.4, '#0D1B5E');
+  bg.addColorStop(0.7, '#1A237E');
+  bg.addColorStop(1,   '#050A2E');
+  c.fillStyle = bg;
+  c.fillRect(0, 0, W, H);
+
+  // ── Stars ─────────────────────────────────────────────────────────────────────
+  const starData = [
+    [30,20],[80,60],[150,25],[220,80],[310,15],[400,45],[500,20],[600,70],[700,30],
+    [800,55],[900,20],[970,80],[50,180],[130,140],[250,160],[370,130],[490,170],
+    [620,120],[740,150],[860,110],[980,160],[20,300],[100,340],[200,280],[320,360],
+    [450,310],[570,350],[680,290],[790,330],[920,280],[1000,360],[60,420],[180,450],
+    [300,430],[440,470],[560,440],[700,460],[820,420],[950,450],[35,100],[450,90],
+    [750,400],[200,400],[650,200],[850,250],[110,250],[530,130],[870,360],[340,50],
+  ];
+  starData.forEach(([x, y], i) => {
+    const alpha = 0.3 + (i % 7) * 0.1;
+    const r = (i % 3 === 0) ? 2.5 : (i % 3 === 1) ? 1.5 : 1;
+    c.fillStyle = `rgba(255,255,255,${alpha})`;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    // twinkle cross on brighter stars
+    if (r > 2) {
+      c.strokeStyle = `rgba(255,255,255,${alpha * 0.6})`;
+      c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.stroke();
+      c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x, y + 5); c.stroke();
+    }
+  });
+
+  // ── Central glow behind puppy ─────────────────────────────────────────────────
+  const glow = c.createRadialGradient(W * 0.38, H * 0.5, 20, W * 0.38, H * 0.5, 240);
+  glow.addColorStop(0,   'rgba(255,215,0,0.22)');
+  glow.addColorStop(0.5, 'rgba(92,107,192,0.12)');
+  glow.addColorStop(1,   'rgba(0,0,0,0)');
+  c.fillStyle = glow;
+  c.beginPath(); c.ellipse(W * 0.38, H * 0.5, 260, 220, 0, 0, Math.PI * 2); c.fill();
+
+  // ── Rocket (top-left, tilted) ─────────────────────────────────────────────────
+  c.save();
+  c.translate(160, 120);
+  c.rotate(-0.45);
+  drawRocket(c, 1.15);
+  c.restore();
+
+  // ── Puppy character (center-left) ────────────────────────────────────────────
+  c.save();
+  c.translate(W * 0.32, H * 0.54);
+  c.scale(4.8, 4.8);
+  drawPuppy(c);
+  c.restore();
+
+  // ── Floating coins / stars (decorative) ──────────────────────────────────────
+  drawCoin(c, 560, 100, 28);
+  drawCoin(c, 610, 380, 22);
+  drawStar5(c, 530, 200, 18, '#FFD700');
+  drawStar5(c, 490, 350, 14, '#FF6B35');
+  drawStar5(c, 580, 300, 10, '#FFD700');
+
+  // ── Pipes (subtle, in background right side) ─────────────────────────────────
+  drawPipe(c, 720,  -10, 130, 160);   // top pipe
+  drawPipe(c, 720,  340, 130, 170);   // bottom pipe
+  drawPipe(c, 900,   50, 110, 120);
+  drawPipe(c, 900,  360, 110, 130);
+
+  // ── Right side: title text ────────────────────────────────────────────────────
+  const tx = W * 0.62;
+
+  // Glow behind text
+  const tglow = c.createRadialGradient(tx, H * 0.42, 10, tx, H * 0.42, 200);
+  tglow.addColorStop(0, 'rgba(255,107,53,0.18)');
+  tglow.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = tglow;
+  c.beginPath(); c.ellipse(tx, H * 0.42, 230, 160, 0, 0, Math.PI * 2); c.fill();
+
+  // "ROCKET" text
+  c.save();
+  c.font = 'bold 112px "Arial Black", Arial';
+  c.textAlign = 'center';
+  c.shadowColor = '#FF6B35';
+  c.shadowBlur = 30;
+  c.fillStyle = '#FFD700';
+  c.fillText('ROCKET', tx, H * 0.38);
+  c.restore();
+
+  // "PUPPY" text
+  c.save();
+  c.font = 'bold 112px "Arial Black", Arial';
+  c.textAlign = 'center';
+  c.shadowColor = '#FFD700';
+  c.shadowBlur = 30;
+  c.fillStyle = '#FF6B35';
+  c.fillText('PUPPY', tx, H * 0.62);
+  c.restore();
+
+  // Outline stroke on both words for pop
+  c.save();
+  c.font = 'bold 112px "Arial Black", Arial';
+  c.textAlign = 'center';
+  c.strokeStyle = '#FFFFFF';
+  c.lineWidth = 3;
+  c.lineJoin = 'round';
+  c.strokeText('ROCKET', tx, H * 0.38);
+  c.strokeText('PUPPY',  tx, H * 0.62);
+  c.restore();
+
+  // ── Tagline ───────────────────────────────────────────────────────────────────
+  c.save();
+  c.font = 'bold 28px Arial';
+  c.textAlign = 'center';
+  c.fillStyle = 'rgba(255,255,255,0.85)';
+  c.shadowColor = '#000';
+  c.shadowBlur = 8;
+  c.fillText('✦  TAP TO SHIFT THE GAP  ✦', tx, H * 0.76);
+  c.restore();
+
+  // ── Bottom badge ──────────────────────────────────────────────────────────────
+  c.save();
+  c.font = 'bold 20px Arial';
+  c.textAlign = 'center';
+  c.fillStyle = 'rgba(144,202,249,0.7)';
+  c.fillText('HYPER CASUAL · FREE TO PLAY', W * 0.62, H * 0.93);
+  c.restore();
+}
+
+// ── Puppy (same art as icon) ──────────────────────────────────────────────────
+function drawPuppy(c) {
+  // rocket flame
+  c.fillStyle = '#FF6B35'; ellipse(c, 0, 52, 14, 9);
+  c.fillStyle = '#FFD700'; ellipse(c, 0, 50, 8, 5);
+  // rocket pack
+  c.fillStyle = '#5C6BC0'; roundRect(c, -21, 34, 42, 24, 5);
+  c.fillStyle = '#37474F'; ellipse(c, -11, 48, 7, 5); ellipse(c, 11, 48, 7, 5);
+  c.fillStyle = '#78909C'; ellipse(c, -11, 47, 4, 3); ellipse(c, 11, 47, 4, 3);
+  // body
+  c.fillStyle = '#FFD54F'; ellipse(c, 0, 16, 34, 34);
+  // ears
+  c.fillStyle = '#FFB74D';
+  triangle(c, -28,8,-35,-12,-14,2);
+  triangle(c,  28,8, 35,-12, 14,2);
+  c.fillStyle = '#F48FB1';
+  triangle(c, -26,6,-32,-8,-16,1);
+  triangle(c,  26,6, 32,-8, 16,1);
+  // helmet glass
+  c.fillStyle = 'rgba(187,222,251,0.18)'; ellipse(c, 0, 12, 32, 32);
+  c.strokeStyle = 'rgba(144,202,249,0.55)'; c.lineWidth = 1.2;
+  c.beginPath(); c.arc(0, 12, 16, 0, Math.PI*2); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.12)'; ellipse(c, -5, 2, 7, 4);
+  // eyes
+  c.fillStyle = '#1A1A2E'; circle(c,-10,10,5); circle(c,10,10,5);
+  c.fillStyle = '#FFFFFF';  circle(c,-9,9,2);  circle(c,11,9,2);
+  // nose
+  c.fillStyle = '#F48FB1'; ellipse(c, 0, 18, 7, 5);
+  // smile
+  c.strokeStyle = '#BF360C'; c.lineWidth = 1;
+  c.beginPath(); c.arc(0, 19, 5, 0.25, Math.PI-0.25, false); c.stroke();
+  // cheeks
+  c.fillStyle = 'rgba(255,138,128,0.35)';
+  ellipse(c,-16,16,7,4); ellipse(c,16,16,7,4);
+}
+
+// ── Rocket ship ───────────────────────────────────────────────────────────────
+function drawRocket(c, sc) {
+  sc = sc || 1;
+  // flame
+  c.fillStyle = '#FF6B35';
+  c.beginPath(); c.moveTo(0,55*sc); c.lineTo(-10*sc,80*sc); c.lineTo(10*sc,80*sc); c.closePath(); c.fill();
+  c.fillStyle = '#FFD700';
+  c.beginPath(); c.moveTo(0,55*sc); c.lineTo(-5*sc,70*sc); c.lineTo(5*sc,70*sc); c.closePath(); c.fill();
+  // body
+  c.fillStyle = '#EF5350';
+  c.beginPath(); c.roundRect(-16*sc, -40*sc, 32*sc, 95*sc, 12*sc); c.fill();
+  // nose cone
+  c.fillStyle = '#B71C1C';
+  c.beginPath(); c.moveTo(0,-60*sc); c.lineTo(-16*sc,-40*sc); c.lineTo(16*sc,-40*sc); c.closePath(); c.fill();
+  // window
+  c.fillStyle = '#90CAF9';
+  c.beginPath(); c.arc(0, 0, 12*sc, 0, Math.PI*2); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.4)';
+  c.beginPath(); c.arc(-3*sc,-4*sc, 5*sc, 0, Math.PI*2); c.fill();
+  // fins
+  c.fillStyle = '#B71C1C';
+  c.beginPath(); c.moveTo(-16*sc,30*sc); c.lineTo(-30*sc,55*sc); c.lineTo(-16*sc,50*sc); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(16*sc,30*sc); c.lineTo(30*sc,55*sc); c.lineTo(16*sc,50*sc); c.closePath(); c.fill();
+}
+
+// ── Pipe ─────────────────────────────────────────────────────────────────────
+function drawPipe(c, x, y, w, h) {
+  c.fillStyle = 'rgba(46,125,50,0.55)';
+  c.fillRect(x, y, w, h);
+  c.fillStyle = 'rgba(27,94,32,0.55)';
+  const capH = 18;
+  c.fillRect(x - 8, y + (h > 0 ? h - capH : 0), w + 16, capH);
+}
+
+// ── Coin ─────────────────────────────────────────────────────────────────────
+function drawCoin(c, x, y, r) {
+  c.save();
+  const cg = c.createRadialGradient(x - r*0.2, y - r*0.2, r*0.1, x, y, r);
+  cg.addColorStop(0, '#FFF176');
+  cg.addColorStop(0.5, '#FFD700');
+  cg.addColorStop(1, '#F57F17');
+  c.fillStyle = cg;
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fill();
+  c.strokeStyle = '#F9A825'; c.lineWidth = 2;
+  c.stroke();
+  c.fillStyle = '#F9A825';
+  c.font = `bold ${r * 1.1}px Arial`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('$', x, y);
+  c.restore();
+}
+
+// ── 5-pointed star ────────────────────────────────────────────────────────────
+function drawStar5(c, x, y, r, color) {
+  c.save();
+  c.fillStyle = color;
+  c.shadowColor = color;
+  c.shadowBlur = 10;
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const angle = (i * Math.PI) / 5 - Math.PI / 2;
+    const rad = i % 2 === 0 ? r : r * 0.4;
+    i === 0 ? c.moveTo(x + rad * Math.cos(angle), y + rad * Math.sin(angle))
+            : c.lineTo(x + rad * Math.cos(angle), y + rad * Math.sin(angle));
+  }
+  c.closePath(); c.fill();
+  c.restore();
+}
+
+// ── Canvas helpers ────────────────────────────────────────────────────────────
+function ellipse(c,x,y,w,h)          { c.beginPath(); c.ellipse(x,y,w/2,h/2,0,0,Math.PI*2); c.fill(); }
+function circle(c,x,y,r)             { c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); }
+function triangle(c,x1,y1,x2,y2,x3,y3){ c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.lineTo(x3,y3); c.closePath(); c.fill(); }
+function roundRect(c,x,y,w,h,r)      { c.beginPath(); c.roundRect(x,y,w,h,r); c.fill(); }
+
+// ── Init & Download ───────────────────────────────────────────────────────────
+const canvas = document.getElementById('fg');
+drawFeatureGraphic(canvas);
+
+function downloadFG() {
+  // Redraw fresh canvas at exact spec
+  const out = document.createElement('canvas');
+  out.width = 1024; out.height = 500;
+  drawFeatureGraphic(out);
+  const a = document.createElement('a');
+  a.download = 'RocketPuppy_FeatureGraphic_1024x500.jpg';
+  a.href = out.toDataURL('image/jpeg', 0.95);
+  a.click();
+}
+</script>
+</body>
+</html>

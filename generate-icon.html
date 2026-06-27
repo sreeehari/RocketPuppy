@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rocket Puppy Icon Generator</title>
+  <style>
+    body { background: #1a1a2e; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; font-family: Arial; color: white; gap: 20px; }
+    canvas { border-radius: 24px; box-shadow: 0 0 40px rgba(255,215,0,0.4); }
+    button { padding: 14px 32px; font-size: 18px; font-weight: bold; border: none; border-radius: 30px; cursor: pointer; margin: 6px; }
+    .dl  { background: #FF6B35; color: white; }
+    .dl2 { background: #FFD700; color: black; }
+    h2 { margin: 0; color: #FFD700; }
+    p  { margin: 0; color: #90CAF9; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>🚀 Rocket Puppy — App Icon</h2>
+  <p>512×512 for Play Store · Android icons auto-generated on download</p>
+  <canvas id="icon" width="512" height="512"></canvas>
+  <div>
+    <button class="dl"  onclick="download(512, 'RocketPuppy_PlayStore_512.png')">⬇ Download 512×512 (Play Store)</button>
+    <button class="dl2" onclick="downloadAll()">⬇ Download All Android Sizes</button>
+  </div>
+  <p>After downloading, replace files in android/app/src/main/res/mipmap-* folders</p>
+
+<script>
+function drawIcon(canvas, size) {
+  const c = canvas.getContext('2d');
+  const S = size;
+  const sc = S / 512; // scale factor
+
+  // ── Background gradient (space theme) ──────────────────────────────────────
+  const bg = c.createRadialGradient(S*0.5, S*0.45, S*0.1, S*0.5, S*0.5, S*0.7);
+  bg.addColorStop(0,   '#1A237E');
+  bg.addColorStop(0.5, '#0D1B5E');
+  bg.addColorStop(1,   '#050A2E');
+  c.fillStyle = bg;
+  c.beginPath();
+  c.roundRect(0, 0, S, S, S * 0.22);
+  c.fill();
+
+  // ── Stars background ────────────────────────────────────────────────────────
+  const stars = [[40,40],[80,120],[200,30],[380,50],[460,90],[30,300],[490,200],
+                  [100,450],[420,420],[480,480],[50,480],[460,350],[380,460],
+                  [150,380],[300,480],[230,60],[440,140],[70,200],[380,240]];
+  stars.forEach(([x,y]) => {
+    c.fillStyle = `rgba(255,255,255,${Math.random()*0.5+0.3})`;
+    const r = (Math.random()*2+1)*sc;
+    c.beginPath(); c.arc(x*sc, y*sc, r, 0, Math.PI*2); c.fill();
+  });
+
+  // ── Glow behind puppy ──────────────────────────────────────────────────────
+  const glow = c.createRadialGradient(S*0.5, S*0.48, S*0.05, S*0.5, S*0.48, S*0.42);
+  glow.addColorStop(0,   'rgba(255,215,0,0.25)');
+  glow.addColorStop(0.5, 'rgba(255,107,53,0.1)');
+  glow.addColorStop(1,   'rgba(0,0,0,0)');
+  c.fillStyle = glow;
+  c.beginPath(); c.arc(S*0.5, S*0.48, S*0.42, 0, Math.PI*2); c.fill();
+
+  c.save();
+  c.translate(S * 0.5, S * 0.5);
+  c.scale(sc * 4.2, sc * 4.2); // scale the puppy up to fill icon
+
+  drawPuppy(c);
+  c.restore();
+
+  // ── "ROCKET" text at bottom ────────────────────────────────────────────────
+  c.save();
+  c.font = `bold ${36*sc}px "Arial Black", Arial`;
+  c.textAlign = 'center';
+  c.fillStyle = '#FFD700';
+  c.shadowColor = '#FF6B35';
+  c.shadowBlur = 10*sc;
+  c.fillText('ROCKET PUPPY', S*0.5, S*0.94);
+  c.restore();
+}
+
+function drawPuppy(c) {
+  // rocket flame
+  c.fillStyle = '#FF6B35'; ellipse(c, 0, 52, 14, 9);
+  c.fillStyle = '#FFD700'; ellipse(c, 0, 50, 8, 5);
+
+  // rocket pack
+  c.fillStyle = '#5C6BC0'; roundRect(c, -21, 34, 42, 24, 5);
+  c.fillStyle = '#37474F'; ellipse(c, -11, 48, 7, 5); ellipse(c, 11, 48, 7, 5);
+  c.fillStyle = '#78909C'; ellipse(c, -11, 47, 4, 3); ellipse(c, 11, 47, 4, 3);
+
+  // body
+  c.fillStyle = '#FFD54F'; ellipse(c, 0, 16, 34, 34);
+
+  // ears
+  c.fillStyle = '#FFB74D';
+  triangle(c, -28, 8, -35, -12, -14, 2);
+  triangle(c, 28, 8, 35, -12, 14, 2);
+  c.fillStyle = '#F48FB1';
+  triangle(c, -26, 6, -32, -8, -16, 1);
+  triangle(c, 26, 6, 32, -8, 16, 1);
+
+  // helmet glass
+  c.fillStyle = 'rgba(187,222,251,0.18)'; ellipse(c, 0, 12, 32, 32);
+  c.strokeStyle = 'rgba(144,202,249,0.55)'; c.lineWidth = 1.2;
+  c.beginPath(); c.arc(0, 12, 16, 0, Math.PI*2); c.stroke();
+  // reflection
+  c.fillStyle = 'rgba(255,255,255,0.12)'; ellipse(c, -5, 2, 7, 4);
+
+  // eyes
+  c.fillStyle = '#1A1A2E'; circle(c, -10, 10, 5); circle(c, 10, 10, 5);
+  c.fillStyle = '#FFFFFF';  circle(c, -9, 9, 2); circle(c, 11, 9, 2);
+
+  // nose
+  c.fillStyle = '#F48FB1'; ellipse(c, 0, 18, 7, 5);
+
+  // smile
+  c.strokeStyle = '#BF360C'; c.lineWidth = 1;
+  c.beginPath(); c.arc(0, 19, 5, 0.25, Math.PI-0.25, false); c.stroke();
+
+  // cheeks
+  c.fillStyle = 'rgba(255,138,128,0.35)';
+  ellipse(c, -16, 16, 7, 4); ellipse(c, 16, 16, 7, 4);
+}
+
+// Canvas helpers
+function ellipse(c, x, y, w, h) { c.beginPath(); c.ellipse(x, y, w/2, h/2, 0, 0, Math.PI*2); c.fill(); }
+function circle(c, x, y, r)      { c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fill(); }
+function triangle(c, x1,y1,x2,y2,x3,y3) { c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.lineTo(x3,y3); c.closePath(); c.fill(); }
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+
+// ── Draw main preview ─────────────────────────────────────────────────────────
+const mainCanvas = document.getElementById('icon');
+drawIcon(mainCanvas, 512);
+
+// ── Download helpers ──────────────────────────────────────────────────────────
+function download(size, filename) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  drawIcon(c, size);
+  const a = document.createElement('a');
+  a.download = filename;
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+function downloadAll() {
+  const sizes = [
+    { size: 48,  folder: 'mipmap-mdpi' },
+    { size: 72,  folder: 'mipmap-hdpi' },
+    { size: 96,  folder: 'mipmap-xhdpi' },
+    { size: 144, folder: 'mipmap-xxhdpi' },
+    { size: 192, folder: 'mipmap-xxxhdpi' },
+    { size: 512, folder: 'PlayStore' },
+  ];
+  sizes.forEach((s, i) => {
+    setTimeout(() => download(s.size, `ic_launcher_${s.folder}_${s.size}x${s.size}.png`), i * 300);
+  });
+}
+</script>
+</body>
+</html>
